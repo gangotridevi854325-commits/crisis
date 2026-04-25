@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrisisLink - Emergency Response Coordination</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .crisis-container {
+            max-width: 700px;
+            width: 100%;
+            background: #0f0f1f;
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 1px solid #ff6b4a30;
+            overflow: hidden;
+        }
+        .header {
+            background: #b91c1c;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .header h1 {
+            color: white;
+            font-size: 1.9rem;
+        }
+        .header p {
+            color: #ffcdb0;
+        }
+        .status-bar {
+            background: #0f172a;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #334155;
+        }
+        .content {
+            padding: 2rem;
+        }
+        .emergency-panel {
+            background: #1e293b;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+        .crisis-select {
+            width: 100%;
+            padding: 0.8rem;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 2rem;
+            color: white;
+            font-size: 1rem;
+            margin: 0.8rem 0;
+        }
+        .emergency-btn {
+            width: 100%;
+            background: #dc2626;
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+        }
+        .emergency-btn:hover {
+            background: #b91c1c;
+            transform: scale(0.98);
+        }
+        .bridge-card {
+            background: #0f172a;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .personnel-status {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .stat {
+            background: #1e293b;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+        }
+        .alert-log {
+            background: #00000040;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-top: 1rem;
+            border-left: 3px solid #f97316;
+        }
+        .green-dot {
+            color: #22c55e;
+        }
+        .red-dot {
+            color: #ef4444;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<div class="crisis-container">
+    <div class="header">
+        <h1>🚨 CrisisLink</h1>
+        <p>Instant bridge · Distressed guests · Staff · First responders</p>
+    </div>
+    <div class="status-bar">
+        <span>🟢 System: Active</span>
+        <span>📍 Venue: Grand Horizon Hotel</span>
+    </div>
+    <div class="content">
+        <div class="emergency-panel">
+            <label style="font-weight: bold;">⚠️ Report Emergency / Crisis</label>
+            <select id="crisisType" class="crisis-select">
+                <option value="Fire">🔥 Fire / Smoke Emergency</option>
+                <option value="Medical">🆘 Medical Emergency (Cardiac/Injury)</option>
+                <option value="Security">🔒 Active Security Threat</option>
+                <option value="Natural">🌊 Natural Hazard / Flood</option>
+            </select>
+            <button id="triggerCrisisBtn" class="emergency-btn">🚨 SEND ALERT – ACTIVATE PROTOCOL</button>
+        </div>
+
+        <div class="bridge-card">
+            <div style="display: flex; justify-content: space-between;">
+                <span><strong>👥 Staff Coordination</strong></span>
+                <span id="staffStatus">6 staff members available</span>
+            </div>
+            <div class="personnel-status" style="margin-top: 10px;">
+                <span class="stat">👨‍💼 Front Desk: 3</span>
+                <span class="stat">🛡️ Security: 2</span>
+                <span class="stat">🧑‍⚕️ Medical: 1</span>
+            </div>
+        </div>
+
+        <div class="bridge-card">
+            <div><strong>🚑 First Responder Network</strong></div>
+            <div id="emsStatus" class="stat" style="margin-top: 8px;">📡 EMS: Standby · 2.4 miles away</div>
+            <div id="policeStatus" class="stat">👮 Police: Patrol unit nearby</div>
+        </div>
+
+        <div id="crisisLog" class="alert-log">
+            ✅ No active emergency. System monitoring.
+        </div>
+        <div style="font-size: 0.7rem; margin-top: 1rem; text-align: center; color: #64748b;">
+            Real-time synchronization · Silo-free crisis bridge
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeCrisis = false;
+    let crisisTimeout = null;
+    const crisisLogDiv = document.getElementById("crisisLog");
+    const staffStatusSpan = document.getElementById("staffStatus");
+    const emsStatusDiv = document.getElementById("emsStatus");
+    const policeStatusDiv = document.getElementById("policeStatus");
+
+    function resetCrisisAfterDelay() {
+        if (crisisTimeout) clearTimeout(crisisTimeout);
+        crisisTimeout = setTimeout(() => {
+            if (activeCrisis) {
+                activeCrisis = false;
+                crisisLogDiv.innerHTML = "✅ All clear — Crisis resolved. Post-incident report generated. System ready for next alert.";
+                crisisLogDiv.style.borderLeftColor = "#22c55e";
+                staffStatusSpan.innerHTML = "6 staff members available";
+                emsStatusDiv.innerHTML = "📡 EMS: Standby · 2.4 miles away";
+                policeStatusDiv.innerHTML = "👮 Police: Patrol unit nearby";
+                document.querySelector(".emergency-btn").style.background = "#dc2626";
+            }
+        }, 8000);
+    }
+
+    document.getElementById("triggerCrisisBtn").addEventListener("click", () => {
+        const crisisType = document.getElementById("crisisType").value;
+        const timestamp = new Date().toLocaleTimeString();
+        
+        activeCrisis = true;
+        crisisLogDiv.style.borderLeftColor = "#ef4444";
+        crisisLogDiv.innerHTML = `🚨 [${timestamp}] ${crisisType.toUpperCase()} ACTIVATED!<br>• Notified: 6 on-site staff, security, local dispatch<br>• Guest alerts pushed to room devices (simulated)<br>• Live coordination: evacuate zone, medical response en route`;
+        
+        staffStatusSpan.innerHTML = "🚨 ALL STAFF RESPONDING (6) · Emergency mode";
+        emsStatusDiv.innerHTML = "🚑 EMS DISPATCHED · ETA 3 minutes";
+        policeStatusDiv.innerHTML = "👮 Police responding · ETA 5 minutes";
+        
+        document.querySelector(".emergency-btn").style.background = "#991b1b";
+        
+        // additional live log entry
+        setTimeout(() => {
+            if (activeCrisis) {
+                crisisLogDiv.innerHTML += `<br>• First responder bridge established · live location sharing active`;
+            }
+        }, 1500);
+        
+        resetCrisisAfterDelay();
+    });
+</script>
+</body>
+</html>
